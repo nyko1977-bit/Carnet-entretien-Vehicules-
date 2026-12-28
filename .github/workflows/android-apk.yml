@@ -35,7 +35,7 @@ jobs:
 
       - name: Install Capacitor & generate Android project
         run: |
-          npm install --no-save @capacitor/core@latest @capacitor/cli@latest @capacitor/android@latest
+          npm install --legacy-peer-deps --no-save @capacitor/core@latest @capacitor/cli@latest @capacitor/android@latest
           if [ ! -d "android" ]; then
             npx cap add android
           fi
