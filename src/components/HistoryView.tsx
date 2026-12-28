@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { FleetData, HistoryEntry, Vehicle } from '../types/fleet';
 import { formatCurrency, formatDateFr, formatKm, getVehicleName } from '../utils/fleetLogic';
+import { shareOrDownloadFile } from '../utils/nativeAndroid';
 
 interface HistoryViewProps {
   data: FleetData;
@@ -67,15 +68,15 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
       .sort((a, b) => b.date.localeCompare(a.date));
   }, [data.history, vehicleFilter, typeFilter]);
 
-  const handleExportJson = () => {
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `autocarnet-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-    onNotify('Sauvegarde JSON exportée');
+  const handleExportJson = async () => {
+    const filename = `autocarnet-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`;
+    const result = await shareOrDownloadFile(
+      filename,
+      JSON.stringify(data, null, 2),
+      'application/json'
+    );
+    if (result === 'shared') onNotify('Sauvegarde JSON partagée');
+    else if (result === 'downloaded') onNotify('Sauvegarde JSON exportée');
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { syncNativeStatusBar } from '../utils/nativeAndroid';
 
 export type ThemeMode = 'light' | 'dark';
 
@@ -24,6 +25,7 @@ export function useTheme() {
     if (meta) {
       meta.setAttribute('content', theme === 'dark' ? '#0B0F17' : '#F4F6F9');
     }
+    void syncNativeStatusBar(theme);
   }, [theme]);
 
   const toggleTheme = () => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));

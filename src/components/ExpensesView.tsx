@@ -19,6 +19,7 @@ import {
   formatKm,
   getVehicleName,
 } from '../utils/fleetLogic';
+import { shareOrDownloadFile } from '../utils/nativeAndroid';
 
 interface ExpensesViewProps {
   vehicles: Vehicle[];
@@ -124,13 +125,8 @@ export const ExpensesView: React.FC<ExpensesViewProps> = ({
       ].join(';');
     });
     const csv = [header.join(';'), ...rows].join('\n');
-    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `autocarnet-depenses-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    const filename = `autocarnet-depenses-${new Date().toISOString().slice(0, 10)}.csv`;
+    void shareOrDownloadFile(filename, '\uFEFF' + csv, 'text/csv;charset=utf-8;');
   };
 
   return (

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   BellRing,
   CarFront,
@@ -33,6 +33,7 @@ import { VehicleInput, useFleetStore } from './hooks/useFleetStore';
 import { useTheme } from './hooks/useTheme';
 import { AppTab, MaintenanceReminder, Vehicle } from './types/fleet';
 import { getVehicleName, getVehicleOverallStatus } from './utils/fleetLogic';
+import { registerAndroidBackButton } from './utils/nativeAndroid';
 
 const NAV_ITEMS: {
   id: AppTab;
@@ -131,6 +132,59 @@ export default function App() {
       setTab('parc');
     }
   };
+
+  useEffect(() => {
+    return registerAndroidBackButton(() => {
+      if (resaleReportVehicleId) {
+        setResaleReportVehicleId(null);
+        return true;
+      }
+      if (expenseState.open) {
+        setExpenseState({ open: false });
+        return true;
+      }
+      if (inspectionState.open) {
+        setInspectionState({ open: false });
+        return true;
+      }
+      if (completingReminder) {
+        setCompletingReminder(null);
+        return true;
+      }
+      if (addReminderState.open) {
+        setAddReminderState({ open: false });
+        return true;
+      }
+      if (odometerVehicle) {
+        setOdometerVehicle(null);
+        return true;
+      }
+      if (vehicleFormOpen) {
+        setVehicleFormOpen(false);
+        setEditingVehicle(null);
+        return true;
+      }
+      if (selectedVehicleId) {
+        setSelectedVehicleId(null);
+        return true;
+      }
+      if (tab !== 'parc') {
+        setTab('parc');
+        return true;
+      }
+      return false;
+    });
+  }, [
+    resaleReportVehicleId,
+    expenseState.open,
+    inspectionState.open,
+    completingReminder,
+    addReminderState.open,
+    odometerVehicle,
+    vehicleFormOpen,
+    selectedVehicleId,
+    tab,
+  ]);
 
   return (
     <>
